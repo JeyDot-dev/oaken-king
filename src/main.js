@@ -8,11 +8,11 @@ import {
   rankCategory,
   safeImageUrl,
 } from "./domain.js";
+import { ITEMS, filterItems } from "./items.js";
 
 const API_PATH = "/api/builds";
 const LOCAL_STORAGE_KEY = "oaken-archive-local-builds-v2";
 const NICKNAME_KEY = "oaken-archive-nickname";
-const WIKI_API = "https://oakentower.wiki.gg/api.php";
 
 const state = {
   builds: [],
@@ -20,8 +20,7 @@ const state = {
   localMode: false,
   apiError: false,
   selectedItem: null,
-  searchResults: [],
-  searchController: null,
+  searchResults: [...ITEMS],
 };
 
 const elements = {
@@ -55,8 +54,6 @@ const dateFormatter = new Intl.DateTimeFormat(undefined, {
   month: "short",
   year: "numeric",
 });
-
-let searchTimer;
 
 init();
 
@@ -358,10 +355,10 @@ function openSubmitDialog() {
   elements.formStartedAt.value = String(Date.now());
   elements.formError.hidden = true;
   state.selectedItem = null;
-  state.searchResults = [];
+  state.searchResults = filterItems("");
   elements.selectedItemName.value = "";
   elements.selectedItemImage.value = "";
-  renderPickerPrompt();
+  renderSearchResults("");
   elements.dialog.showModal();
   document.body.classList.add("dialog-open");
   window.setTimeout(() => (elements.author.value ? elements.code.focus() : elements.author.focus()), 50);
@@ -370,97 +367,34 @@ function openSubmitDialog() {
 function closeSubmitDialog() {
   if (elements.dialog.open) elements.dialog.close();
   document.body.classList.remove("dialog-open");
-  state.searchController?.abort();
-  clearTimeout(searchTimer);
 }
 
 function handleItemSearch() {
-  clearTimeout(searchTimer);
-  state.searchController?.abort();
   const query = elements.itemSearch.value.trim();
-
-  if (query.length < 2) {
-    renderPickerPrompt();
-    return;
-  }
-
-  elements.itemResults.innerHTML = `
-    <div class="picker-loading" aria-label="Searching item images">
-      <span></span><span></span><span></span>
-      <small>Searching the wiki…</small>
-    </div>
-  `;
-
-  searchTimer = window.setTimeout(() => searchWikiItems(query), 320);
-}
-
-async function searchWikiItems(query) {
-  state.searchController = new AbortController();
-  const params = new URLSearchParams({
-    action: "query",
-    format: "json",
-    origin: "*",
-    generator: "search",
-    gsrsearch: query,
-    gsrnamespace: "6",
-    gsrlimit: "12",
-    prop: "imageinfo",
-    iiprop: "url",
-    iiurlwidth: "180",
-  });
-
-  try {
-    const response = await fetch(`${WIKI_API}?${params}`, {
-      signal: state.searchController.signal,
-      headers: { Accept: "application/json" },
-    });
-    if (!response.ok) throw new Error("Wiki search failed");
-    const payload = await response.json();
-    if (payload.error) throw new Error(payload.error.info || "Wiki search failed");
-    const pages = Object.values(payload.query?.pages ?? {});
-
-    state.searchResults = pages
-      .map((page) => {
-        const info = page.imageinfo?.[0];
-        const imageUrl = safeImageUrl(info?.url);
-        const thumbnailUrl = safeImageUrl(info?.thumburl ?? info?.url);
-        return {
-          name: cleanFileName(page.title),
-          imageUrl,
-          thumbnailUrl,
-        };
-      })
-      .filter((item) => item.imageUrl && item.thumbnailUrl)
-      .sort((a, b) => relevanceScore(a.name, query) - relevanceScore(b.name, query));
-
-    renderSearchResults(query);
-  } catch (error) {
-    if (error.name === "AbortError") return;
-    elements.itemResults.innerHTML = `
-      <div class="picker-message">
-        <strong>The wiki didn't answer.</strong>
-        <span>Check your connection, then try the search again.</span>
-      </div>
-    `;
-  }
+  state.searchResults = filterItems(query);
+  renderSearchResults(query);
 }
 
 function renderSearchResults(query) {
   if (!state.searchResults.length) {
     elements.itemResults.innerHTML = `
       <div class="picker-message">
-        <strong>No item images for “${escapeHtml(query)}”</strong>
-        <span>Try a shorter name or check the spelling.</span>
+        <strong>No items match “${escapeHtml(query)}”</strong>
+        <span>Try fewer letters or check the spelling.</span>
       </div>
     `;
     return;
   }
 
   elements.itemResults.innerHTML = `
+    <div class="item-results-summary">
+      <span>${query ? `${state.searchResults.length} ${state.searchResults.length === 1 ? "match" : "matches"}` : `All ${ITEMS.length} items`}</span>
+      ${query ? `<small>Filtering for “${escapeHtml(query)}”</small>` : `<small>Start typing to narrow the list</small>`}
+    </div>
     <div class="item-grid">
       ${state.searchResults.map((item, index) => `
         <button class="item-option${state.selectedItem?.imageUrl === item.imageUrl ? " is-selected" : ""}" type="button" data-item-index="${index}">
-          <span class="item-option-image"><img src="${escapeHtml(item.thumbnailUrl)}" alt="" referrerpolicy="no-referrer" /></span>
+          <span class="item-option-image"><img src="${escapeHtml(item.imageUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></span>
           <span>${escapeHtml(item.name)}</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3 3 7-7" /></svg>
         </button>
@@ -482,16 +416,6 @@ function selectSearchResult(event) {
     result.classList.toggle("is-selected", result === option);
   }
   showToast(`${item.name} selected.`, "success");
-}
-
-function renderPickerPrompt() {
-  elements.itemResults.innerHTML = `
-    <div class="picker-prompt">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8v48M32 18C21 8 12 14 9 22c9-1 17 5 19 14M32 29c11-10 20-5 24 3-10-1-17 6-20 16" /></svg>
-      <strong>Find the build's defining item</strong>
-      <span>Type at least two letters to search 160+ item images.</span>
-    </div>
-  `;
 }
 
 async function submitBuild(event) {
@@ -613,22 +537,6 @@ function showToast(message, mode = "success") {
     toast.classList.remove("is-visible");
     window.setTimeout(() => toast.remove(), 250);
   }, 3200);
-}
-
-function cleanFileName(title) {
-  return String(title ?? "")
-    .replace(/^File:/i, "")
-    .replace(/\.(png|jpe?g|webp|gif|svg)$/i, "")
-    .replaceAll("_", " ");
-}
-
-function relevanceScore(name, query) {
-  const normalizedName = name.toLowerCase();
-  const normalizedQuery = query.toLowerCase();
-  if (normalizedName === normalizedQuery) return 0;
-  if (normalizedName.startsWith(normalizedQuery)) return 1;
-  if (normalizedName.includes(normalizedQuery)) return 2;
-  return 3;
 }
 
 function shortenCode(code) {

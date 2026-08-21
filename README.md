@@ -9,7 +9,7 @@ A small, friends-only hall of fame for Oaken Tower builds. It keeps one reigning
 - Editable randomly generated build names
 - Creator nicknames and exact game build codes
 - One-click copy controls
-- Live item-image search through the Oaken Tower Wiki
+- Browsable 160-item catalog with instant partial-name filtering
 - Shared persistence through Netlify Blobs
 - Responsive, accessible interface with an empty local preview
 - Server-side validation, a bot honeypot, and a small IP submission throttle
@@ -46,7 +46,7 @@ This is intentionally a trust-based workflow for a group of friends; it does not
 
 ## Data and image notes
 
-The website stores text build records and the public URL of the selected wiki image. It does not copy image files into Netlify Blobs. Item search is performed directly against the MediaWiki API at `oakentower.wiki.gg`, whose images remain subject to the wiki and game owners' respective licenses.
+The website stores text build records and the public URL of the selected wiki image. It does not copy image files into Netlify Blobs. The small item catalog is bundled for instant filtering, while the images themselves remain hosted at `oakentower.wiki.gg` and subject to the wiki and game owners' respective licenses.
 
 The site is a community project and is not affiliated with Oaken Tower.
 

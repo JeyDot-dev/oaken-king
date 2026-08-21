@@ -1352,6 +1352,37 @@ select:focus-visible {
   background: rgba(255, 255, 255, 0.32);
 }
 
+.item-results-summary {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  display: flex;
+  min-height: 37px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(23, 53, 42, 0.1);
+  background: rgba(244, 239, 227, 0.96);
+  backdrop-filter: blur(8px);
+}
+
+.item-results-summary span {
+  color: var(--forest);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.item-results-summary small {
+  overflow: hidden;
+  color: #7f8c83;
+  font-size: 0.55rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .picker-prompt,
 .picker-message,
 .picker-loading {
