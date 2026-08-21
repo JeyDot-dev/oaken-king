@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A private hall of fame for our strongest Oaken Tower builds."
+    />
+    <meta name="theme-color" content="#15261f" />
+    <title>Oaken Archive — Build Hall of Fame</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to builds</a>
+
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Oaken Archive home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 42 42" role="img">
+            <path d="M21 3v35M21 10c-6-5-11-4-14-1 4 1 7 4 8 8M21 16c7-6 12-4 15-1-5 1-8 4-9 9M21 24c-5-4-9-2-11 1 4 0 7 2 8 6" />
+          </svg>
+        </span>
+        <span>
+          <strong>Oaken</strong>
+          <small>Archive</small>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <span class="archive-status" id="archive-status">
+          <span class="status-dot"></span>
+          <span id="status-copy">Opening the archive…</span>
+        </span>
+        <button class="button button-primary button-compact" data-open-submit type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+          Add a build
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="archive" aria-labelledby="archive-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Choose your battleground</p>
+            <h1 id="archive-title">The record books</h1>
+          </div>
+          <p class="section-note"><span id="total-builds">0</span> builds preserved</p>
+        </div>
+
+        <nav class="category-tabs" id="category-tabs" aria-label="Build categories"></nav>
+
+        <div id="category-content" aria-live="polite">
+          <div class="champion-skeleton" aria-label="Loading builds">
+            <div></div>
+            <div><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand"><span>Oaken</span> Archive</div>
+      <p>A tiny record book made for friends. Not affiliated with Oaken Tower.</p>
+      <a href="https://oakentower.wiki.gg/wiki/Items" target="_blank" rel="noreferrer">Item images via the Oaken Tower Wiki <span>↗</span></a>
+    </footer>
+
+    <dialog class="submit-dialog" id="submit-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <div>
+            <p class="section-kicker">A new challenger</p>
+            <h2 id="dialog-title">Enter the archive</h2>
+          </div>
+          <button class="icon-button" id="close-dialog" type="button" aria-label="Close submission form">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
+          </button>
+        </header>
+
+        <form id="build-form">
+          <div class="form-grid">
+            <div class="form-fields">
+              <div class="field-row">
+                <label class="field">
+                  <span>Record book</span>
+                  <select id="build-category" name="category" required></select>
+                </label>
+                <label class="field">
+                  <span>Your nickname</span>
+                  <input id="build-author" name="author" type="text" maxlength="40" autocomplete="nickname" placeholder="e.g. Mossy" required />
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Build name <small>We rolled one for you</small></span>
+                <div class="input-action-wrap">
+                  <input id="build-name" name="name" type="text" maxlength="80" required />
+                  <button class="reroll-button" id="reroll-name" type="button" aria-label="Generate another build name" title="Roll another name">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 7a7 7 0 1 0 .2 5M16 3v4h-4" /></svg>
+                  </button>
+                </div>
+              </label>
+
+              <label class="field">
+                <span>Build code <small>Copied straight from the game</small></span>
+                <textarea id="build-code" name="code" rows="5" maxlength="12000" placeholder="Paste your Oaken Tower build string here…" required></textarea>
+              </label>
+
+              <label class="crown-toggle">
+                <input id="build-champion" name="claimedChampion" type="checkbox" checked />
+                <span class="toggle-track"><span></span></span>
+                <span class="toggle-copy">
+                  <strong>This build beat the current champion</strong>
+                  <small>It will take the banner; the old champion stays in history.</small>
+                </span>
+                <svg class="toggle-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 4 4 4-7 4 7 4-4-2 10H6L4 8Z" /></svg>
+              </label>
+
+              <label class="bot-field" aria-hidden="true">
+                Website
+                <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+              </label>
+            </div>
+
+            <div class="item-picker">
+              <div class="item-picker-heading">
+                <div>
+                  <span class="field-label">Main item</span>
+                  <small>Search the Oaken Tower Wiki</small>
+                </div>
+                <span class="required-mark">Required</span>
+              </div>
+
+              <label class="search-box">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+                <input id="item-search" type="search" autocomplete="off" placeholder="Try “Moon Knife”…" />
+              </label>
+
+              <div class="item-results" id="item-results">
+                <div class="picker-prompt">
+                  <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8v48M32 18C21 8 12 14 9 22c9-1 17 5 19 14M32 29c11-10 20-5 24 3-10-1-17 6-20 16" /></svg>
+                  <strong>Find the build's defining item</strong>
+                  <span>Type at least two letters to search 160+ item images.</span>
+                </div>
+              </div>
+              <input id="selected-item-name" name="itemName" type="hidden" required />
+              <input id="selected-item-image" name="imageUrl" type="hidden" required />
+            </div>
+          </div>
+
+          <div class="form-error" id="form-error" role="alert" hidden></div>
+
+          <footer class="dialog-footer">
+            <p>By adding it, you promise the build code came from the game.</p>
+            <div>
+              <button class="button button-ghost" id="cancel-dialog" type="button">Not yet</button>
+              <button class="button button-primary" id="submit-build" type="submit">
+                <span>Preserve this build</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+              </button>
+            </div>
+          </footer>
+          <input id="form-started-at" name="startedAt" type="hidden" />
+        </form>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
