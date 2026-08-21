@@ -28,6 +28,12 @@ test("every catalog image remains hosted by the wiki", () => {
   for (const item of ITEMS) {
     const url = new URL(item.imageUrl);
     assert.equal(url.hostname, "oakentower.wiki.gg");
-    assert.match(url.pathname, /Special:Redirect\/file/);
+    assert.match(url.pathname, /^\/images\/.+\.png$/);
   }
+});
+
+test("catalog uses direct image paths without wiki redirect chains", () => {
+  const doomGuide = ITEMS.find((item) => item.name === "Doom Guide");
+  assert.equal(doomGuide.imageUrl, "https://oakentower.wiki.gg/images/Doom_Guide.png");
+  assert.ok(ITEMS.every((item) => !item.imageUrl.includes("Special:Redirect")));
 });

@@ -1,4 +1,4 @@
-const WIKI_FILE_REDIRECT = "https://oakentower.wiki.gg/wiki/Special:Redirect/file";
+const WIKI_IMAGE_ROOT = "https://oakentower.wiki.gg/images";
 
 // Current builder item names paired with their corresponding wiki filenames.
 // The image files remain hosted by the Oaken Tower Wiki.
@@ -169,7 +169,7 @@ export const ITEMS = Object.freeze(
   Object.entries(ITEM_FILES).map(([name, filename]) =>
     Object.freeze({
       name,
-      imageUrl: `${WIKI_FILE_REDIRECT}/${encodeURIComponent(filename)}`,
+      imageUrl: `${WIKI_IMAGE_ROOT}/${encodeURIComponent(filename.replaceAll(" ", "_"))}`,
     }),
   ),
 );
